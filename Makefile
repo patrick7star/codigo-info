@@ -271,18 +271,24 @@ debug: caminho-base-debug
 		-Wall -pedantic -Wno-unused-function -Wno-main \
 		-c -o ./build/main-debug.o ./src/main.c 
 	@echo "Compilado objeto do 'main-debug'."
-	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -O0 -g3 -D__debug__ -Wall \
+	@cp -uv repo-downloads/repodownloads.h lib/include
+	@echo "Copia cabecaçalho 'repodownloads.h' para o 'include' em 'lib'."
+	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -I/usr/include/python3.12 \
+				 -O0 -g3 -D__debug__ -Wall \
 		-c -o build/funcionalidades-debug.o src/funcionalidades.c
 	@echo "Compilado objeto do 'funcionalidades-debug'."
-	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -D__debug__ \
+	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -I/usr/include/python3.12 -D__debug__ \
 		-o ./bin/$(NOME)-debug \
 			build/main-debug.o build/classificacao-debug.o \
 			build/variaveis_de_ambiente-debug.o build/filtro-debug.o \
 			build/menu-debug.o build/linque-debug.o \
 			build/funcionalidades-debug.o \
 		-L$(LOCAL_UTILS_BINS) \
-			-lcolecoes -lcomputa -lvisualiza -lteste -lm \
-		-L./build -lcaminhobase
+			-lcolecoes -lcomputa -lvisualiza -lteste -lrepodown -lm \
+		-L./build -lcaminhobase \
+		-L/usr/lib/python3.12/config-3.12-x86_64-linux-gnu \
+		-L/usr/lib/x86_64-linux-gnu -lpython3.12 -ldl
+
 	@echo "Lincando ambos objetos, também verifica algum 'bad coding'."
 
 release: pacotes-externos-release cmd-frequencia-release caminho-base \

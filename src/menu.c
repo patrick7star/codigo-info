@@ -13,7 +13,6 @@
 #include "funcionalidades.h"
 #include "impressao.h"
 #include "estringue.h"
-
 // Biblioteca do Linux(Glibc):
 #include <unistd.h>
 #include <getopt.h>
@@ -165,9 +164,10 @@ extern void menu_interface_do_programa_i(char* args[], int total)
       {"cmd-mais-frequentes", no_argument, NULL, 'M'}, 
       {"cmd-frequencia", no_argument, NULL, 't'}, 
       {"rust-cache", no_argument, NULL, 'e'},
-      {"tempo-execucao", no_argument, NULL, 'T'}
+      {"tempo-execucao", no_argument, NULL, 'T'},
+      {"pacotes", optional_argument, NULL, 'p'}
    };
-   const char* const CURTAS = "hi:PL::MteT";
+   const char* const CURTAS = "hi:PL::MteTp::";
    const int Falhou = -1;
    int indice, result = getopt_long(total, args, CURTAS, LONGAS, &indice);
    DirInfo agregado;
@@ -221,6 +221,12 @@ extern void menu_interface_do_programa_i(char* args[], int total)
          break;
       case 'T':
          tempo_em_execucao(NULL);
+         break;
+      case 'p':
+         if (optarg != NULL)
+            puts("Ainda não implementado!");
+         repositorios_download((char*)optarg);
+         break;
       default:
          perror("Algum erro não previsto!");
          abort();
@@ -355,6 +361,13 @@ static void folha_de_ajuda(void) {
          "\n\tque o Windows está em execução. Além do horário atual do"
          "\n\tsistema.\n\tNota: Isso é uma funcionalidade apenas do Windows."
          "\n\tTalvez futuramente seja portada também para Linux.", NULL
+      },
+      (struct Opcao) {
+         'p', "pacotes",
+         "\t\tEle lista e baixa qualquer pacote do GitHub. Se for dado um"
+         "\n\targumento, e ele casar de ser algum no repositório do GitHub"
+         "\n\tele simplesmente baixa, em caso de não haver argumentos, ele"
+         "\n\tapenas exibe a listagem do há lá.", "REPOSITORIO"
       }
    };
    const int size = sizeof(struct Opcao);

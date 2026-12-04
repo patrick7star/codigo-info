@@ -12,6 +12,10 @@
 // Biblioteca do Linux(Glibc):
 #include <unistd.h>
 #include "caminho-base.h"
+#include "repodownloads.h"
+// Bibliotecas externas:
+#include <Python.h>
+#include <Python.h>
 
 // Um novo apelido para este tipo de string.
 typedef char* Caminho;
@@ -87,6 +91,13 @@ void tempo_em_execucao(const char* OPCAO)
    // Nunca é alcançado, pois função 'exec' substitui toda memória do processo.
    // Más, por uma boa prática, aqui continua.
    libera_caminho_externo(caminho);
+}
+
+void repositorios_download(const char* REPO)
+{
+   Py_Initialize();
+   listagem_do_repositorio();
+   Py_Finalize();
 }
 
 /* -- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---- -- --- ---
