@@ -1,7 +1,8 @@
 #ifndef REPODOWNLOADS_H
 #define REPODOWNLOADS_H
 
- int  realiza_download_neste_diretorio (char* url);
- void listagem_do_repositorio          (void);
+ void listagem_do_repositorio(void);
+ // Faz o seu download no atual diretório que o ambiente está.
+ void baixa_repositorio(char* repo_name);
 
 #endif
