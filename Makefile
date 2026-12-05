@@ -238,7 +238,6 @@ caminho-base-debug:
 			 --out-dir=./build  pacotes-externos/src/linque.rs
 	@echo "Biblioteca estática[debug] 'libcaminhobase.a' gerada em 'build'."
 
-PYTHON_FLAGS = 
 dylib-repo-downloads:
 	@$(CLANG) $(shell python3-config --includes --cflags --ldflags) \
 				-ggdb -O0 -Wall -fPIC -shared \
@@ -251,6 +250,11 @@ test-repo-downloads:
 			-o bin/tests/ut-repodownloads \
 			-Llib -lrepodown -ldl -lm -lpython3.12
 #=== === === === === === === === === === === === === === === ==== == === ===
+# Depedendo da plataforma, é preciso alterar tal caminho. Nas quatro máquinas
+# que uso para testar e usar tal programa, o meio do caminho muda quase
+# que completamente. Portanto, mude antes de compilar:
+LD_LIBRARY = "$$HOME/programas/codigo-info/lib"
+
 debug: caminho-base-debug dylib-repo-downloads
 	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -g3 -O0 -Wall -pedantic \
 		-c -o build/variaveis_de_ambiente-debug.o src/variaveis_de_ambiente.c
@@ -277,16 +281,18 @@ debug: caminho-base-debug dylib-repo-downloads
 				 -O0 -g3 -D__debug__ -Wall \
 		-c -o build/funcionalidades-debug.o src/funcionalidades.c
 	@echo "Compilado objeto do 'funcionalidades-debug'."
-	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) $(shell python-config --includes) -D__debug__ \
+	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) $(shell python-config --includes) \
+				 -D__debug__ \
 		-o ./bin/$(NOME)-debug \
 			build/main-debug.o build/classificacao-debug.o \
 			build/variaveis_de_ambiente-debug.o build/filtro-debug.o \
 			build/menu-debug.o build/linque-debug.o \
 			build/funcionalidades-debug.o \
 		-L$(LOCAL_UTILS_BINS) \
-			-lcolecoes -lcomputa -lvisualiza -lteste -lrepodown -lm \
+			-lcolecoes -lcomputa -lvisualiza -lteste -lm \
 		-L./build -lcaminhobase \
-		$(shell python-config --includes --ldflags --embed)
+		$(shell python-config --includes --ldflags --embed) \
+		-L./lib -lrepodown -Wl,-rpath,$(LD_LIBRARY)
 
 	@echo "Lincando ambos objetos, também verifica algum 'bad coding'."
 
