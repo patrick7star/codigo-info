@@ -8,3 +8,5 @@ Cargo.lock
 data/ordem-de.dat
 data/banco.dat
 data/git-repositories.html
+repo-downloads/__pycache__
+
