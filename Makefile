@@ -18,7 +18,7 @@ LIB_UTILS_ST_BINS  = $(BASE)/utilitarios-em-c/bin/static
 LOCAL_UTILS_HEADERS	= ./lib/include
 LOCAL_UTILS_BINS		= ./lib/
 # Compiladores utilizados:
-CLANGCPP = clang++
+CLANGCPP = g++
 CARGO		= cargo
 CLANG		= gcc
 
@@ -238,12 +238,12 @@ caminho-base-debug:
 			 --out-dir=./build  pacotes-externos/src/linque.rs
 	@echo "Biblioteca estática[debug] 'libcaminhobase.a' gerada em 'build'."
 
+PYTHON_FLAGS = 
 dylib-repo-downloads:
-	clang -I/usr/include/python3.12 \
-			-fno-strict-overflow -Wsign-compare  -DNDEBUG -ggdb -O0 -Wall -shared \
-			-L/usr/lib/python3.12/config-3.12-x86_64-linux-gnu \
-			-L/usr/lib/x86_64-linux-gnu -lpython3.12 -ldl  -lm \
-			-o lib/librepodown.so repo-downloads/repodownloads.c
+	@$(CLANG) $(shell python3-config --includes --cflags --ldflags) \
+				-ggdb -O0 -Wall -fPIC -shared \
+		-o lib/librepodown.so repo-downloads/repodownloads.c
+	@echo "A biblioteca dinâmica 'repodownload' compilada em 'lib'."
 
 test-repo-downloads:
 	clang -I./repo-downloads/ -I/usr/include/python3.12 \
@@ -251,7 +251,7 @@ test-repo-downloads:
 			-o bin/tests/ut-repodownloads \
 			-Llib -lrepodown -ldl -lm -lpython3.12
 #=== === === === === === === === === === === === === === === ==== == === ===
-debug: caminho-base-debug
+debug: caminho-base-debug dylib-repo-downloads
 	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -g3 -O0 -Wall -pedantic \
 		-c -o build/variaveis_de_ambiente-debug.o src/variaveis_de_ambiente.c
 	@echo "Compilado objeto 'variaveis_de_ambiente-debug'."
@@ -273,11 +273,11 @@ debug: caminho-base-debug
 	@echo "Compilado objeto do 'main-debug'."
 	@cp -uv repo-downloads/repodownloads.h lib/include
 	@echo "Copia cabecaçalho 'repodownloads.h' para o 'include' em 'lib'."
-	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -I/usr/include/python3.12 \
+	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) $(shell python-config --includes) \
 				 -O0 -g3 -D__debug__ -Wall \
 		-c -o build/funcionalidades-debug.o src/funcionalidades.c
 	@echo "Compilado objeto do 'funcionalidades-debug'."
-	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -I/usr/include/python3.12 -D__debug__ \
+	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) $(shell python-config --includes) -D__debug__ \
 		-o ./bin/$(NOME)-debug \
 			build/main-debug.o build/classificacao-debug.o \
 			build/variaveis_de_ambiente-debug.o build/filtro-debug.o \
@@ -286,8 +286,7 @@ debug: caminho-base-debug
 		-L$(LOCAL_UTILS_BINS) \
 			-lcolecoes -lcomputa -lvisualiza -lteste -lrepodown -lm \
 		-L./build -lcaminhobase \
-		-L/usr/lib/python3.12/config-3.12-x86_64-linux-gnu \
-		-L/usr/lib/x86_64-linux-gnu -lpython3.12 -ldl
+		$(shell python-config --includes --ldflags --embed)
 
 	@echo "Lincando ambos objetos, também verifica algum 'bad coding'."
 
