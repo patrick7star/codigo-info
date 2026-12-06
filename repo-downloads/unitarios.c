@@ -8,12 +8,22 @@
 
 int main(int total, char* argumentos[]) 
 {
-   char* AMOSTRA = "Pacotes";
+   const char* AMOSTRAS[] = {
+      "Pacotes", "Lampada Simples", "Rust Utilitarios",
+      "Utilitarios em C"
+      };
+   char* atual = NULL;
+   int count = 0x00000000;
 
    Py_Initialize();
 
    listagem_do_repositorio();
-   baixa_repositorio(AMOSTRA);
+   atual = (char*)*AMOSTRAS;
+
+   while (*atual) {
+      baixa_repositorio(atual);
+      atual++;
+   }
 
    Py_Finalize();
    return EXIT_SUCCESS;

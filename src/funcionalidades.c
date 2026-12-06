@@ -96,7 +96,17 @@ void tempo_em_execucao(const char* OPCAO)
 void repositorios_download(const char* REPO)
 {
    Py_Initialize();
+
    listagem_do_repositorio();
+   // Apenas faz download se há um argumento.
+   if (optarg != NULL)
+      baixa_repositorio((char*)REPO);
+   else
+      puts(
+            "Nenhum download foi acionado. "
+            "Digite o nome do pacote para fazer-lo."
+         );
+
    Py_Finalize();
 }
 

@@ -3,19 +3,21 @@
  * que realiza todo o trabalho.
  */
 #include "repodownloads.h"
+#include "caminho-base.h"
 #include <Python.h>
 // Biblioteca do C:
 #include <string.h>
 
 typedef struct { char* nome; char* url; } Tupla;
 typedef struct { Tupla* itens; int total; } MapaNomeEUrl;
+typedef MapaNomeEUrl Mapa;
 
-static char*        proprietario_do_repositorio               (void);
-static MapaNomeEUrl mapea_nome_e_url_nos_repositorios         (void);
-static void         free_mapa_nome_e_url                      (MapaNomeEUrl);
-static char*        realiza_download_do_html_com_repositorios (void);
-static char*        copia_string                              (const char*);
-static char*        realiza_download_no_atual_diretorio      (char*);
+static char*   proprietario_do_repositorio               (void);
+static Mapa    mapea_nome_e_url_nos_repositorios         (void);
+static void    free_mapa_nome_e_url                      (Mapa);
+static char*   copia_string                              (const char*);
+static char*   realiza_download_no_atual_diretorio       (char*);
+static void aplica_script_de_inclusao_no_sys_path(void);
 
 
 void baixa_repositorio(char* repo)
@@ -62,41 +64,10 @@ static char* realiza_download_no_atual_diretorio(char* url)
    const char* FUNCAO_NOME = "realiza_download_no_atual_diretorio";
    char* output = NULL;
 
-   PyRun_SimpleString(
-      "import sys\n"
-      "sys.path.append('./repo-downloads')\n"
-         );
-
+   aplica_script_de_inclusao_no_sys_path();
    modulo = PyImport_ImportModule("main");
    funcao = PyObject_GetAttrString(modulo, FUNCAO_NOME);
    args   = Py_BuildValue("(s)", url);
-   result = PyObject_CallObject(funcao, args);
-
-   if (!result) PyErr_Print();
-
-   stringcast = PyObject_Str(result);
-   output = copia_string(PyUnicode_AsUTF8(stringcast));
-   Py_DECREF(result);
-   Py_DECREF(args);
-   Py_DECREF(funcao);
-   Py_DECREF(modulo);
-   return output;
-}
-
-static char* realiza_download_do_html_com_repositorios(void)
-{
-   PyObject* funcao, *result, *modulo, *args, *stringcast;
-   const char* FUNCAO_NOME = "realiza_download_do_html_com_repositorios";
-   char* output = NULL;
-
-   PyRun_SimpleString(
-      "import sys\n"
-      "sys.path.append('./repo-downloads')\n"
-         );
-
-   modulo = PyImport_ImportModule("main");
-   funcao = PyObject_GetAttrString(modulo, FUNCAO_NOME);
-   args   = Py_BuildValue("()");
    result = PyObject_CallObject(funcao, args);
 
    if (!result) PyErr_Print();
@@ -132,6 +103,18 @@ static char* copia_string(const char* input)
    return output;
 }
 
+static void aplica_script_de_inclusao_no_sys_path(void)
+{
+// Inclue no SEARCH PATH do Python aonde está o script deste programa.
+   char buffer_do_script[300];
+   char* diretorio = NULL;
+
+   diretorio = computa_caminho_externo("repo-downloads");
+   sprintf(buffer_do_script, "import sys\nsys.path.append('%s')\n", diretorio);
+   libera_caminho_externo(diretorio);
+   PyRun_SimpleString(buffer_do_script);
+}
+
 static MapaNomeEUrl mapea_nome_e_url_nos_repositorios(void)
 {
    PyObject* funcao, *result, *modulo, *args, *chave, *valor;
@@ -140,8 +123,7 @@ static MapaNomeEUrl mapea_nome_e_url_nos_repositorios(void)
    MapaNomeEUrl output;
    Py_ssize_t quantia, pos = 0, i = 0;
 
-   PyRun_SimpleString("import sys\n""sys.path.append('./repo-downloads')\n");
-
+   aplica_script_de_inclusao_no_sys_path();
    modulo = PyImport_ImportModule("main");
    funcao = PyObject_GetAttrString(modulo, FUNCAO_NOME);
    args   = Py_BuildValue("()");
@@ -171,19 +153,14 @@ static MapaNomeEUrl mapea_nome_e_url_nos_repositorios(void)
 
 static char* proprietario_do_repositorio(void)
 {
-   const char* REPO = realiza_download_do_html_com_repositorios();
    PyObject* funcao, *result, *modulo, *args;
    const char* FUNCAO = "proprietario_do_repositorio";
    char* output = NULL;
 
-   PyRun_SimpleString(
-      "import sys\n"
-      "sys.path.append('./repo-downloads')\n"
-         );
-
+   aplica_script_de_inclusao_no_sys_path();
    modulo = PyImport_ImportModule("main");
    funcao = PyObject_GetAttrString(modulo, FUNCAO);
-   args   = Py_BuildValue("(s)", REPO);
+   args   = Py_BuildValue("()");
    result = PyObject_CallObject(funcao, args);
 
    if (!result) PyErr_Print();

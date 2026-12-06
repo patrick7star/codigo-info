@@ -178,6 +178,10 @@ extern void menu_interface_do_programa_i(char* args[], int total)
 
    #ifdef __debug__
    printf("Índice: %d\n", indice);
+   printf("Argumentos: [");
+   for (auto k = 0; k < total; k++)
+      printf("'%s', ", args[k]);
+   puts("\b\b]");
    #endif
 
    switch((char)result)
@@ -223,8 +227,7 @@ extern void menu_interface_do_programa_i(char* args[], int total)
          tempo_em_execucao(NULL);
          break;
       case 'p':
-         if (optarg != NULL)
-            puts("Ainda não implementado!");
+         printf("Argumento dado: '%s'\n", optarg);
          repositorios_download((char*)optarg);
          break;
       default:

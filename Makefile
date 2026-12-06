@@ -241,14 +241,17 @@ caminho-base-debug:
 dylib-repo-downloads:
 	@$(CLANG) $(shell python3-config --includes --cflags --ldflags) \
 				-ggdb -O0 -Wall -fPIC -shared \
+				-I./lib/include \
 		-o lib/librepodown.so repo-downloads/repodownloads.c
 	@echo "A biblioteca dinâmica 'repodownload' compilada em 'lib'."
 
 test-repo-downloads:
-	clang -I./repo-downloads/ -I/usr/include/python3.12 \
+	$(CLANG) -I./repo-downloads/ -I./lib/include \
+			$(shell python-config --includes) \
 			repo-downloads/unitarios.c \
 			-o bin/tests/ut-repodownloads \
-			-Llib -lrepodown -ldl -lm -lpython3.12
+			-L./lib -lrepodown -lcaminhobase \
+			-L $(shell python-config --ldflags) -lpython3.13
 #=== === === === === === === === === === === === === === === ==== == === ===
 # Depedendo da plataforma, é preciso alterar tal caminho. Nas quatro máquinas
 # que uso para testar e usar tal programa, o meio do caminho muda quase

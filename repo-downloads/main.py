@@ -8,6 +8,7 @@ from pycurl import (Curl, URL, WRITEDATA, FOLLOWLOCATION, RESPONSE_CODE)
 from queue import (SimpleQueue as Queue)
 from subprocess import (Popen, PIPE)
 from shutil import (move)
+from platform import (platform)
 
 __all__ = [
   "lista_de_repositorios_disponiveis",
@@ -29,7 +30,62 @@ def mapea_nome_e_url_nos_repositorios() -> dict[str: str]:
       Output[rotulo] = url
    return Output
 
-def proprietario_do_repositorio(caminho: Path) -> str:
+def proprietario_do_repositorio() -> str:
+   arquivo = diretorio_do_arquivo().joinpath(PATHNAME)
+   return qual_e_o_proprietario_do_repositorio(arquivo)
+
+def realiza_download_no_atual_diretorio(url: str) -> Path:
+   "O mesmo que o acima, porém realiza o download no atual diretório."
+   fonte = realiza_download(url)
+   nome_pkg = extrai_nome_do_repositorio_na_url(url)
+   # Baseado no atual diretório.
+   destino = Path('.').joinpath(nome_pkg).absolute()
+
+   if __debug__:
+      print("Destino: {}".format(destino))
+   move(fonte, destino)
+   return destino
+
+def realiza_download_do_html_com_repositorios() -> Path:
+   "Faz o download da página com os respectivos linques aos seus repositórios."
+   url = "https://github.com/patrick7star?tab=repositories"
+   DESTINO = diretorio_do_arquivo().joinpath(PATHNAME)
+
+   # Existe menos que um dia, então o download não será realizado.
+   if DESTINO.exists(): return DESTINO
+
+   with open(DESTINO, "wb") as stream:
+      curl = Curl()
+
+      try:
+         curl.setopt(URL, url)
+         curl.setopt(WRITEDATA, stream)
+         curl.setopt(FOLLOWLOCATION, True)
+         curl.perform()
+
+         status = curl.getinfo(RESPONSE_CODE)
+
+         if status >= 400:
+            raise RuntimeError("HTTP error: %s" % status)
+      finally:
+         curl.close()
+   return DESTINO
+
+# ~~~ ~~~ ~~~ ~~~ ~~~  Funções Privadas(Auxiliares) ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~
+def diretorio_do_arquivo() -> Path:
+   """
+   Diretório em que todo o código do programa inteiro, não apenas esta parte,
+   está localizado.
+   """
+   ARQUIVO = Path(__file__)
+   PAREDE = "codigo-info"
+   Output = ARQUIVO
+
+   while Output.name != PAREDE:
+      Output = Output.parent
+   return Output
+
+def qual_e_o_proprietario_do_repositorio(caminho: Path) -> str:
    "Retorna o proprietário da URL atual que foi baixada."
    # Aplicando polimorfismo de fato.
    if (isinstance(caminho, str)):
@@ -56,40 +112,6 @@ def proprietario_do_repositorio(caminho: Path) -> str:
             .replace("/<title>", VAZIO)
             .strip().rstrip()
            )
-
-def realiza_download_no_atual_diretorio(url: str) -> Path:
-   "O mesmo que o acima, porém realiza o download no atual diretório."
-   fonte = realiza_download(url)
-   nome_pkg = extrai_nome_do_repositorio_na_url(url)
-   destino = Path('.').joinpath(nome_pkg)
-
-   move(fonte, destino)
-   return destino
-
-def realiza_download_do_html_com_repositorios() -> Path:
-   "Faz o download da página com os respectivos linques aos seus repositórios."
-   url = "https://github.com/patrick7star?tab=repositories"
-   DESTINO = Path(PATHNAME)
-
-   # Existe menos que um dia, então o download não será realizado.
-   if DESTINO.exists(): return DESTINO
-
-   with open(PATHNAME, "wb") as stream:
-      curl = Curl()
-
-      try:
-         curl.setopt(URL, url)
-         curl.setopt(WRITEDATA, stream)
-         curl.setopt(FOLLOWLOCATION, True)
-         curl.perform()
-
-         status = curl.getinfo(RESPONSE_CODE)
-
-         if status >= 400:
-            raise RuntimeError("HTTP error: %s" % status)
-      finally:
-         curl.close()
-   return DESTINO
 
 def extrai_apenas_o_endpoint(Input: str) -> str:
    assert isinstance(Input, str)
@@ -134,8 +156,21 @@ def filtra_todos_repositorios_disponiveis(In: Path) -> list[str]:
 
    return output
 
+def executavel_do_git_adequado() -> str:
+   "Retorna o executável adequado, dependendo do sistema que há."
+   SISTEMA = platform()
+
+   if __debug__: print(SISTEMA)
+
+   if ("Linux" in SISTEMA) and ("WSL" in SISTEMA):
+      return Path("/mnt/c/Program Files/Git/cmd/git.exe")
+   elif "Linux" == SISTEMA:
+      return Path("/usr/bin/git")
+   else:
+      raise OSError("Git não instalado neste sistema.")
+
 def git_esta_instalado() -> bool:
-   executavel = Path("/usr/bin/git")
+   executavel = executavel_do_git_adequado()
    return executavel.exists() and executavel.is_file()
 
 def extrai_nome_na_url_especifica(In: str) -> str:
@@ -164,10 +199,10 @@ def realiza_download(url: str) -> Path:
    diretorio = "/tmp/codigo-info-data"
    # Define onde colocar o que foi baixado.
    DESTINO = Path(diretorio).joinpath(nome)
-   PROGRAMA = "/usr/bin/git"
+   PROGRAMA = executavel_do_git_adequado()
 
    if __debug__:
-      print("URL: '%s'" % url)
+      print("URL: '%s'\nExe: %s" % (url, PROGRAMA))
 
    handle = Popen([PROGRAMA, "clone", url, DESTINO], )
    handle.wait()
@@ -185,12 +220,15 @@ def extrai_nome_do_repositorio_na_url(url: str) -> str:
 
    return nome
 
-
-
+# ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ Testes Unitários ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~
 from unittest import (TestCase)
 import os
 from random import (randint, choice)
 from shutil import(rmtree)
+
+class DiretorioDoArquivo(TestCase):
+   def runTest(self):
+      print("Resultado:", diretorio_do_arquivo())
 
 class DicionarioComNomeEUrl(TestCase):
    def runTest(self):
