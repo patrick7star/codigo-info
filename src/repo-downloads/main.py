@@ -232,9 +232,8 @@ class DiretorioDoArquivo(TestCase):
 
 class DicionarioComNomeEUrl(TestCase):
    def runTest(self):
+      nome = proprietario_do_repositorio()
       out = mapea_nome_e_url_nos_repositorios()
-      caminho = Path(PATHNAME)
-      nome = proprietario_do_repositorio(caminho)
 
       print("\nA listagem do que foi mapeado em {}:".format(nome))
 
