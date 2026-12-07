@@ -17,7 +17,7 @@ static Mapa    mapea_nome_e_url_nos_repositorios         (void);
 static void    free_mapa_nome_e_url                      (Mapa);
 static char*   copia_string                              (const char*);
 static char*   realiza_download_no_atual_diretorio       (char*);
-static void aplica_script_de_inclusao_no_sys_path(void);
+static void    aplica_script_de_inclusao_no_sys_path     (void);
 
 
 void baixa_repositorio(char* repo)
@@ -109,7 +109,7 @@ static void aplica_script_de_inclusao_no_sys_path(void)
    char buffer_do_script[300];
    char* diretorio = NULL;
 
-   diretorio = computa_caminho_externo("repo-downloads");
+   diretorio = computa_caminho_externo("src/repo-downloads");
    sprintf(buffer_do_script, "import sys\nsys.path.append('%s')\n", diretorio);
    libera_caminho_externo(diretorio);
    PyRun_SimpleString(buffer_do_script);
