@@ -10,7 +10,7 @@ CAMINHO = $(VERSOES_DIR)/$(NOME).$(VERSAO)
 
 # Tal biblioteca apenas funciona na máquina do desenvolvedor do projeto.
 #BASE = $(UNIX_CODES)			No WSL do Windows.
-BASE = $(C_CODES)
+BASE = ../library
 LIB_UTILS_HEADERS  = $(BASE)/utilitarios-em-c/include
 LIB_UTILS_DYN_BINS = $(BASE)/utilitarios-em-c/bin/shared
 LIB_UTILS_ST_BINS  = $(BASE)/utilitarios-em-c/bin/static
@@ -158,23 +158,27 @@ cria-raiz-programas:
 	@echo "Diretório dos programas criados com sucesso."
 
 cmd-frequencia-debug:
-	$(CLANGCPP) -O0 -g3 -c -o \
-		build/cmd-frequencia/main-debug.o cmd-frequencia/src/main.cpp
-	$(CLANGCPP) -std=c++17 -O0 -g3 -c -I$(LIB_UTILS_HEADERS) -o \
-		build/cmd-frequencia/lincagem-debug.o cmd-frequencia/src/lincagem.cpp
-	$(CLANGCPP) -std=c++17 -O0 -g3 -I$(LIB_UTILS_HEADERS) \
+	@$(CLANGCPP) -O0 -g3 -c -o \
+		build/cmd-frequencia/main-debug.o src/cmd-frequencia/src/main.cpp
+	@echo "Objeto 'main-debug.o' de 'cmd-frequencia' compilado."
+	@$(CLANGCPP) -std=c++17 -O0 -g3 -I$(LIB_UTILS_HEADERS) \
+					-c -o build/cmd-frequencia/lincagem-debug.o \
+							src/cmd-frequencia/src/lincagem.cpp
+	@echo "Objeto 'lincagem-debug.o' de 'cmd-frequencia' compilado."
+	@$(CLANGCPP) -std=c++17 -O0 -g3 -I$(LIB_UTILS_HEADERS) \
 		-c -o build/cmd-frequencia/extracao_comando-debug.o \
-				cmd-frequencia/src/extracao_comando.cpp
-	@echo "Objeto lincagem-debug" compilado com sucesso.
-	$(CLANGCPP) -I$(LIB_UTILS_HEADERS) \
+				src/cmd-frequencia/src/extracao_comando.cpp
+	@echo "Objeto lincagem-debug compilado com sucesso."
+	@$(CLANGCPP) -I$(LIB_UTILS_HEADERS) \
 		-o bin/programs/cmd-frequencia-debug \
 			build/cmd-frequencia/main-debug.o \
 			build/cmd-frequencia/lincagem-debug.o \
 			build/cmd-frequencia/extracao_comando-debug.o \
-		-L$(LIB_UTILS_ST_BINS) -lteste
+		-L$(LIB_UTILS_ST_BINS) -lbasico
+	@echo "Executável 'debug' do 'cmd-frequencia' compilado em 'bin/programs'."
 
 pacotes-externos-debug:
-	@cd pacotes-externos && \
+	@cd src/pacotes-externos && \
 		$(CARGO) build --target-dir ../bin/programs/target-pe/
 	@echo "Projeto Rust compilado com sucesso."
 	@ln -f -T bin/programs/target-pe/debug/cargo-listagem \
@@ -182,7 +186,7 @@ pacotes-externos-debug:
 	@echo "Hard linque ligando binário criado."
 		
 pacotes-externos-release: cria-raiz-programas
-	@cd pacotes-externos && \
+	@cd src/pacotes-externos && \
 		cargo build -q --release --target-dir ../build/pacotes-externos/
 	@echo "Projeto Rust compilado com sucesso."
 	@ln -f -T build/pacotes-externos/release/cargo-listagem \
@@ -191,15 +195,15 @@ pacotes-externos-release: cria-raiz-programas
 
 cmd-frequencia-release: cria-raiz-programas
 	@$(CLANGCPP) -I$(LIB_UTILS_HEADERS) -O3 -c -o \
-		build/cmd-frequencia/main.o cmd-frequencia/src/main.cpp
+		build/cmd-frequencia/main.o src/cmd-frequencia/src/main.cpp
 	@echo "Objeto 'main' compilado com sucesso."
 	@$(CLANGCPP) -std=c++17 -O3 -I$(LIB_UTILS_HEADERS) -c -o \
 					 build/cmd-frequencia/lincagem.o \
-					 cmd-frequencia/src/lincagem.cpp
+					 src/cmd-frequencia/src/lincagem.cpp
 	@echo "Objeto 'lincagem' compilado com sucesso."
 	@$(CLANGCPP) -std=c++17 -O3 -I$(LIB_UTILS_HEADERS) \
 		-c -o build/cmd-frequencia/extracao-comando.o \
-				cmd-frequencia/src/extracao_comando.cpp
+				src/cmd-frequencia/src/extracao_comando.cpp
 	@echo "Objeto 'extração-comando' compilado com sucesso."
 	@$(CLANGCPP) -Ilib/include \
 		-o bin/programs/cmd-frequencia \
@@ -242,13 +246,13 @@ dylib-repo-downloads:
 	@$(CLANG) $(shell python3-config --includes --cflags --ldflags) \
 				-ggdb -O0 -Wall -fPIC -shared \
 				-I./lib/include \
-		-o lib/librepodown.so repo-downloads/repodownloads.c
+		-o lib/librepodown.so src/repo-downloads/repodownloads.c
 	@echo "A biblioteca dinâmica 'repodownload' compilada em 'lib'."
 
 test-repo-downloads:
 	$(CLANG) -I./repo-downloads/ -I./lib/include \
 			$(shell python-config --includes) \
-			repo-downloads/unitarios.c \
+			src/repo-downloads/unitarios.c \
 			-o bin/tests/ut-repodownloads \
 			-L./lib -lrepodown -lcaminhobase \
 			-L $(shell python-config --ldflags) -lpython3.13
@@ -278,7 +282,7 @@ debug: caminho-base-debug dylib-repo-downloads
 		-Wall -pedantic -Wno-unused-function -Wno-main \
 		-c -o ./build/main-debug.o ./src/main.c 
 	@echo "Compilado objeto do 'main-debug'."
-	@cp -uv repo-downloads/repodownloads.h lib/include
+	@ln -s $(PWD)/src/repo-downloads/repodownloads.h ./lib/include
 	@echo "Copia cabecaçalho 'repodownloads.h' para o 'include' em 'lib'."
 	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) $(shell python-config --includes) \
 				 -O0 -g3 -D__debug__ -Wall \
@@ -296,7 +300,6 @@ debug: caminho-base-debug dylib-repo-downloads
 		-L./build -lcaminhobase \
 		$(shell python-config --includes --ldflags --embed) \
 		-L./lib -lrepodown -Wl,-rpath,$(LD_LIBRARY)
-
 	@echo "Lincando ambos objetos, também verifica algum 'bad coding'."
 
 release: pacotes-externos-release cmd-frequencia-release caminho-base \
