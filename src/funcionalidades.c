@@ -15,7 +15,6 @@
 #include "repodownloads.h"
 // Bibliotecas externas:
 #include <Python.h>
-#include <Python.h>
 
 // Um novo apelido para este tipo de string.
 typedef char* Caminho;

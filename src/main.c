@@ -45,13 +45,14 @@
  *                    da Combinação de Arquivos 
  *                          Acima
  * == === === === === === === === === === === === === === === ==== == === */ 
-void main(int total, char* argumentos[]) 
+int main(int total, char* argumentos[]) 
 {
    // Ativando caractéres Unicode ...
    char* lang = getenv("LANG");
    setlocale(LC_CTYPE, lang);
 
    menu_interface_do_programa_i(argumentos, total);
+   return EXIT_SUCCESS;
 }
 
 #elif defined(__release__)
