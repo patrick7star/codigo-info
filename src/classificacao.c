@@ -52,6 +52,13 @@ static bool verifica_o_makefile(char* caminho) {
           strstr(caminho, "Makefile") != NULL;
 }
 
+static bool bate_com_extensao(char* extensao, const char* sufixo) { 
+// Verifica se a 'extensão' extraída bate com um 'sufíxo' dado.
+   if (extensao == NULL)
+      return false;
+   return strcmp(extensao, sufixo) == STRINGS_IGUAIS;
+}
+
 TipoDeArquivo tipo_do_arquivo(char* arquivo_caminho) {
    arquivo_caminho = realpath(arquivo_caminho, NULL);
 
@@ -64,13 +71,6 @@ TipoDeArquivo tipo_do_arquivo(char* arquivo_caminho) {
       extensao != arquivo_caminho
    );
 
-   // Verifica se a 'extensão' extraída bate com um 'sufíxo' dado.
-   bool bate_com_extensao(const char* sufixo) { 
-      if (extensao == NULL)
-         return false;
-      size_t resultado = strcmp(extensao, sufixo);
-      return  resultado == STRINGS_IGUAIS; 
-   }
    
    if (nome_tem_uma_extensao) {
       // proposições mais trabalhadas:
@@ -105,7 +105,8 @@ TipoDeArquivo tipo_do_arquivo(char* arquivo_caminho) {
          return TAR;
       else if (strcmp(extensao, ".gzip") == STRINGS_IGUAIS)
          return GZIP;
-      else if (bate_com_extensao(".dat") || bate_com_extensao(".data"))
+      else if (bate_com_extensao(extensao, ".dat") ||
+               bate_com_extensao(extensao, ".data"))
          return DAT;
       else if (strcmp(extensao, ".json") == STRINGS_IGUAIS)
          return JSON;
@@ -113,7 +114,8 @@ TipoDeArquivo tipo_do_arquivo(char* arquivo_caminho) {
          return TEXTO;
       else if (strcmp(extensao, ".srt") == STRINGS_IGUAIS)
          return SRT;
-      else if (bate_com_extensao(".jpg") || bate_com_extensao(".jpeg"))
+      else if (bate_com_extensao(extensao, ".jpg") || 
+               bate_com_extensao(extensao, ".jpeg"))
          return JPEG;
       else if (strcmp(extensao, ".png") == STRINGS_IGUAIS)
          return PNG;
@@ -121,24 +123,27 @@ TipoDeArquivo tipo_do_arquivo(char* arquivo_caminho) {
          return GIF;
       else if (strcmp(extensao, ".mp4") == STRINGS_IGUAIS)
          return MP4;
-      else if (bate_com_extensao(".mp3"))
+      else if (bate_com_extensao(extensao, ".mp3"))
          return MP3;
-      else if (bate_com_extensao(".mkv"))
+      else if (bate_com_extensao(extensao, ".mkv"))
          return MKV;
-      else if (bate_com_extensao(".pdf"))
+      else if (bate_com_extensao(extensao, ".pdf"))
          return PDF;
-      else if (bate_com_extensao(".epub"))
+      else if (bate_com_extensao(extensao, ".epub"))
          return EPUB;
-      else if (bate_com_extensao(".doc") || bate_com_extensao(".docx")
-         || bate_com_extensao(".pptx") || bate_com_extensao(".ppt")
-         || bate_com_extensao(".ods") || bate_com_extensao(".xlsx")
-         || bate_com_extensao(".odt")
-      )
+      else if (bate_com_extensao(extensao, ".doc") || 
+               bate_com_extensao(extensao, ".docx")|| 
+               bate_com_extensao(extensao, ".pptx")|| 
+               bate_com_extensao(extensao, ".ppt") || 
+               bate_com_extensao(extensao,".ods")  || 
+               bate_com_extensao(extensao, ".xlsx")|| 
+               bate_com_extensao(extensao, ".odt")
+               )
          // Todos tipos de extensão do Suíte Office colocados juntos.
          return DOCS;
-      else if (bate_com_extensao(".o") || bate_com_extensao(".a"))
+      else if (bate_com_extensao(extensao, ".o") || bate_com_extensao(extensao, ".a"))
          return ARTEFATO;
-      else if (bate_com_extensao(".opf"))
+      else if (bate_com_extensao(extensao, ".opf"))
          /* Metadados, sempre acompanha o formato 'epub'.*/
          return METADADOS;
       else 
@@ -146,7 +151,7 @@ TipoDeArquivo tipo_do_arquivo(char* arquivo_caminho) {
    } else {
       bool e_um_arquivo_binario_elf = {
          e_um_executavel (arquivo_caminho) || 
-         bate_com_extensao(".so")
+         bate_com_extensao(extensao, ".so")
       };
 
       if (e_um_arquivo_binario_elf)

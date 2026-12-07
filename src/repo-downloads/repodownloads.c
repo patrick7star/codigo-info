@@ -109,7 +109,7 @@ static void aplica_script_de_inclusao_no_sys_path(void)
    char buffer_do_script[300];
    char* diretorio = NULL;
 
-   diretorio = computa_caminho_externo("repo-downloads");
+   diretorio = computa_caminho_externo("src/repo-downloads");
    sprintf(buffer_do_script, "import sys\nsys.path.append('%s')\n", diretorio);
    libera_caminho_externo(diretorio);
    PyRun_SimpleString(buffer_do_script);

@@ -10,7 +10,7 @@ CAMINHO = $(VERSOES_DIR)/$(NOME).$(VERSAO)
 
 # Tal biblioteca apenas funciona na máquina do desenvolvedor do projeto.
 #BASE = $(UNIX_CODES)			No WSL do Windows.
-BASE = ../library
+BASE					 = ./lib
 LIB_UTILS_HEADERS  = $(BASE)/utilitarios-em-c/include
 LIB_UTILS_DYN_BINS = $(BASE)/utilitarios-em-c/bin/shared
 LIB_UTILS_ST_BINS  = $(BASE)/utilitarios-em-c/bin/static
@@ -18,9 +18,9 @@ LIB_UTILS_ST_BINS  = $(BASE)/utilitarios-em-c/bin/static
 LOCAL_UTILS_HEADERS	= ./lib/include
 LOCAL_UTILS_BINS		= ./lib/
 # Compiladores utilizados:
-CLANGCPP = g++
+CLANGCPP = clang++
 CARGO		= cargo
-CLANG		= gcc
+CLANG		= clang
 
 salva:
 	tar -cvf $(CAMINHO).tar $(CONTEUDO)
@@ -72,7 +72,7 @@ DEBUG_FLAGS = -D_MODO_DEBUG \
 				  -D_FILTRA_TODOS_ARQUIVOS \
 				  -D_REDIMENSIONA \
 				  -U_REDIMENSIONA
-DEPS = build/arraylist.o build/legivel.o build/tempo.o 
+DEPS = build/arraylist.o build/legivel.o build/tempo.o
 SRCS = src/main.c src/hashtable.c
 
 cria-diretorios:
@@ -109,7 +109,7 @@ test-linquers:
 test-linque: caminho-base
 	@gcc -g3 -O0 -I$(LIB_UTILS_HEADERS) -Ilib/include -Wall -pedantic \
 					-D__unit_tests__ -D__debug__ \
-			-c -o ./build/linque-test.o ./src/linque.c 
+			-c -o ./build/linque-test.o ./src/linque.c
 	@echo "Objeto 'linque-test.o' criado em 'build'."
 	@gcc -I./lib/include -I$(LIB_UTILS_HEADERS) \
 		 -o ./bin/tests/ut-linque build/linque-test.o \
@@ -184,7 +184,7 @@ pacotes-externos-debug:
 	@ln -f -T bin/programs/target-pe/debug/cargo-listagem \
 			bin/programs/pacotes-externos-debug
 	@echo "Hard linque ligando binário criado."
-		
+
 pacotes-externos-release: cria-raiz-programas
 	@cd src/pacotes-externos && \
 		cargo build -q --release --target-dir ../build/pacotes-externos/
@@ -213,7 +213,7 @@ cmd-frequencia-release: cria-raiz-programas
 		-Llib/ -lteste -lvisualiza
 	@echo "Lincados num binário chamado 'cmd-frequencia'."
 
-# Este caso é necessário o compilador de C/C++ no linux para progressir a 
+# Este caso é necessário o compilador de C/C++ no linux para progressir a
 # compilação.
 tempo-execucao-release:
 	@clang-cl.exe /O2 /Ot \
@@ -229,7 +229,7 @@ tempo-execucao-release:
 	@clang-cl.exe /Fe:./bin/programs/tempo-execucao.exe \
 		build/legivel-release.o						\
 		build/motor-release.o						\
-		build/tempo-execucao-main-release.o 
+		build/tempo-execucao-main-release.o
 	@echo "Executavel 'tempo-execucao-release' compilado em 'bin/programs'."
 
 caminho-base:
@@ -239,7 +239,7 @@ caminho-base:
 
 caminho-base-debug:
 	@rustc -g --crate-type=staticlib --crate-name=caminhobase \
-			 --out-dir=./build  pacotes-externos/src/linque.rs
+			 --out-dir=./build  src/pacotes-externos/src/linque.rs
 	@echo "Biblioteca estática[debug] 'libcaminhobase.a' gerada em 'build'."
 
 dylib-repo-downloads:
@@ -260,31 +260,33 @@ test-repo-downloads:
 # Depedendo da plataforma, é preciso alterar tal caminho. Nas quatro máquinas
 # que uso para testar e usar tal programa, o meio do caminho muda quase
 # que completamente. Portanto, mude antes de compilar:
-LD_LIBRARY = "$$HOME/programas/codigo-info/lib"
+LD_LIBRARY = "$$PWD/lib"
 
 debug: caminho-base-debug dylib-repo-downloads
 	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -g3 -O0 -Wall -pedantic \
 		-c -o build/variaveis_de_ambiente-debug.o src/variaveis_de_ambiente.c
 	@echo "Compilado objeto 'variaveis_de_ambiente-debug'."
 	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -g3 -O0 -Wall -pedantic -D__debug__ \
-		-c -o build/filtro-debug.o src/filtro.c 
+		-c -o build/filtro-debug.o src/filtro.c
 	@echo "Compilado objeto 'filtro-debug'."
 	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -g3 -O0 -Wall -pedantic -D__debug__ \
-		-c -o build/menu-debug.o src/menu.c 
+		-c -o build/menu-debug.o src/menu.c
 	@echo "Compilado objeto 'menu-debug'."
 	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -g3 -O0 -Wall -pedantic -D__debug__ \
 		-c -o build/classificacao-debug.o src/classificacao.c -Wno-pedantic
 	@echo "Compilado objeto 'classificação-debug'."
 	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -D__debug__ -g3 -O0 -Wall -pedantic \
-		-c -o build/linque-debug.o src/linque.c 
+		-c -o build/linque-debug.o src/linque.c
 	@echo "Compilado objeto 'linque-debug'."
 	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -g3 -O0 -D__unit_tests__ -D__debug__ \
+				 $(shell python-config --includes) \
 		-Wall -pedantic -Wno-unused-function -Wno-main \
-		-c -o ./build/main-debug.o ./src/main.c 
+		-c -o ./build/main-debug.o ./src/main.c
 	@echo "Compilado objeto do 'main-debug'."
-	@ln -s $(PWD)/src/repo-downloads/repodownloads.h ./lib/include
+	@ln -fs $(PWD)/src/repo-downloads/repodownloads.h ./lib/include
 	@echo "Copia cabecaçalho 'repodownloads.h' para o 'include' em 'lib'."
-	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) $(shell python-config --includes) \
+	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) \
+				$(shell python-config --includes) \
 				 -O0 -g3 -D__debug__ -Wall \
 		-c -o build/funcionalidades-debug.o src/funcionalidades.c
 	@echo "Compilado objeto do 'funcionalidades-debug'."
@@ -303,24 +305,24 @@ debug: caminho-base-debug dylib-repo-downloads
 	@echo "Lincando ambos objetos, também verifica algum 'bad coding'."
 
 release: pacotes-externos-release cmd-frequencia-release caminho-base \
-			obj-linque obj-menu 
+			obj-linque obj-menu
 	@gcc -I$(LOCAL_UTILS_HEADERS) -O3 -Wall -pedantic -Wextra \
 		-c -o build/variaveis_de_ambiente.o src/variaveis_de_ambiente.c
 	@echo "Compilado objeto 'variaveis_de_ambiente'."
 	@gcc -I$(LOCAL_UTILS_HEADERS) -O3 -Wall -Wextra -pedantic -D__release__ \
 		-Wno-unused-function -Wno-main \
-		-c -o ./build/main.o ./src/main.c 
+		-c -o ./build/main.o ./src/main.c
 	@echo "Compilado objeto do 'main'."
 	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -O3 -Oz -Wall -pedantic -Wextra \
-		-c -o build/funcionalidades.o src/funcionalidades.c 
+		-c -o build/funcionalidades.o src/funcionalidades.c
 	@gcc -I./lib/include -O3 -Oz -Wall -pedantic -Wextra \
 		-c -o build/classificacao.o src/classificacao.c
 	@echo "Compilado objeto do 'classificacao'."
 	@gcc -I$(LOCAL_UTILS_HEADERS) -O3 -Oz -Wall -pedantic -Wextra \
-		-c -o build/filtro.o src/filtro.c 
+		-c -o build/filtro.o src/filtro.c
 	@echo "Compilado objeto do 'filtro'."
 	@$(CC) -I$(LOCAL_UTILS_HEADERS) -O3 -Oz -Wall -pedantic -Wextra \
-		-c -o build/linque.o src/linque.c 
+		-c -o build/linque.o src/linque.c
 	@echo "Compilado objeto do 'linque'."
 	@gcc -I$(LOCAL_UTILS_HEADERS) -D__release__ \
 		-o./bin/$(NOME)-release \

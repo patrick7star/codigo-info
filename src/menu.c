@@ -169,7 +169,7 @@ extern void menu_interface_do_programa_i(char* args[], int total)
    };
    const char* const CURTAS = "hi:PL::MteTp::";
    const int Falhou = -1;
-   int indice, result = getopt_long(total, args, CURTAS, LONGAS, &indice);
+   int k, indice, result = getopt_long(total, args, CURTAS, LONGAS, &indice);
    DirInfo agregado;
    OrdemDirEnt estado;
    const char* ordemstr;
@@ -179,7 +179,7 @@ extern void menu_interface_do_programa_i(char* args[], int total)
    #ifdef __debug__
    printf("Índice: %d\n", indice);
    printf("Argumentos: [");
-   for (auto k = 0; k < total; k++)
+   for (k = 0; k < total; k++)
       printf("'%s', ", args[k]);
    puts("\b\b]");
    #endif
