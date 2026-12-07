@@ -18,9 +18,9 @@ LIB_UTILS_ST_BINS  = $(BASE)/utilitarios-em-c/bin/static
 LOCAL_UTILS_HEADERS	= ./lib/include
 LOCAL_UTILS_BINS		= ./lib/
 # Compiladores utilizados:
-CLANGCPP = clang++
+CLANGCPP = g++
 CARGO		= cargo
-CLANG		= clang
+CLANG		= gcc
 
 salva:
 	tar -cvf $(CAMINHO).tar $(CONTEUDO)
