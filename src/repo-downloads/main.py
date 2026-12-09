@@ -8,7 +8,7 @@ from pycurl import (Curl, URL, WRITEDATA, FOLLOWLOCATION, RESPONSE_CODE)
 from queue import (SimpleQueue as Queue)
 from subprocess import (Popen, PIPE)
 from shutil import (move)
-from platform import (platform)
+import platform
 
 __all__ = [
   "lista_de_repositorios_disponiveis",
@@ -158,13 +158,13 @@ def filtra_todos_repositorios_disponiveis(In: Path) -> list[str]:
 
 def executavel_do_git_adequado() -> str:
    "Retorna o executável adequado, dependendo do sistema que há."
-   SISTEMA = platform()
+   SISTEMA_INFO = platform.uname()
 
-   if __debug__: print(SISTEMA)
+   if __debug__: print(SISTEMA_INFO)
 
-   if ("Linux" in SISTEMA) and ("WSL" in SISTEMA):
+   if ("Linux" in SISTEMA_INFO.system) and ("WSL" in SISTEMA_INFO):
       return Path("/mnt/c/Program Files/Git/cmd/git.exe")
-   elif "Linux" == SISTEMA:
+   elif "Linux" == SISTEMA_INFO.system:
       return Path("/usr/bin/git")
    else:
       raise OSError("Git não instalado neste sistema.")
