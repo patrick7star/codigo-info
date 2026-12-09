@@ -1,13 +1,19 @@
+# Arquivos criados durante a compilação:
 bin/
 build/
+# Binários despejados, assim com alguns cabeçalhos:
 lib/include/
 lib/*.a
 lib/*.so
 target/
 Cargo.lock
+# Arquivos que constantemente sofrem alterações para se registrar metadados:
 data/ordem-de.dat
 data/banco.dat
 data/git-repositories.html
+# Cache de scripts:
 src/repo-downloads/__pycache__
+script/__pycache__
+# Linques símbolicos:
 lib/utlitarios-em-c
 
