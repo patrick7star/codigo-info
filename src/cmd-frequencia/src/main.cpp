@@ -240,9 +240,8 @@ void gerencia_opcoes_impostas(
 
 int main(int qtd, char* argumentos[], char* variaveis[]) 
 {
-   lincagem::tenta_criar_linque_ao_iniciar_programa();
-
-   // processando todos comandos e contando sua frequência...
+   // [OFF] lincagem::tenta_criar_linque_ao_iniciar_programa();
+   // Processando todos comandos e contando sua frequência...
    ifstream arquivo(CAMINHO, ios::in);
    auto frequencias = computa_frequencia(arquivo); 
    arquivo.close();
