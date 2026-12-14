@@ -1,8 +1,8 @@
 #!/bin/python3 -OO
 """
    Cria um linque no repositório "oficial" de linque que o usuário define,
- que é $LINKS. Lá são colocados todos linques de aplicações CLI, que foram
- desenvolvidas por mim.
+ que é $LINKS/ou $LINQUES. Lá são colocados todos linques de aplicações CLI,
+ que foram desenvolvidas por mim.
 """
 
 from os import (getenv, environ as EnvironVars)
@@ -13,7 +13,7 @@ if __debug__:
    NOME = "codigo-info-debug"
 else:
    NOME = "codigo-info-release"
-IDENTIFICADOR = "LINKS"
+IDENTIFICADOR = "LINQUES"
 # Caminho ao executável em relação ao projeto.
 EXECUTAVEL = Path("./bin/%s" % NOME).resolve()
 
@@ -31,11 +31,11 @@ def cria_caminho_do_linque() -> Path:
    return caminho
 
 def verificacao_basica() -> None:
-   if "LINKS" in EnvironVars:
-      print("Variável 'LINKS' está definida.")
+   if IDENTIFICADOR in EnvironVars:
+      print("Variável '%s' está definida." % IDENTIFICADOR)
    else:
       if __debug__:
-         print("Variável 'LINKS' não foi definda.")
+         print("Variável '%s' não foi definda." % IDENTIFICADOR)
 
    caminho = cria_caminho_do_linque()
 
@@ -56,6 +56,6 @@ def cria_linques() -> None:
       print("Linque criado com sucesso.")
 
 
-print("Repositório dos linques: '{}'".format(getenv("LINKS")))
+print("Repositório dos linques: '{}'".format(getenv(IDENTIFICADOR)))
 verificacao_basica()
 cria_linques()

@@ -13,9 +13,10 @@ from random import (choice)
 
 # Taxa imposta pelo o programador.
 LIMITE = 45.0
+IDENTIFICADOR = "LINQUES"
 
 def todos_linques() -> list[Path]:
-   return list(Path(os.getenv("LINKS")).iterdir())
+   return list(Path(os.getenv(IDENTIFICADOR)).iterdir())
 
 def linque_quebrado(linque: Path) -> bool:
    caminho = linque.readlink()
