@@ -298,7 +298,7 @@ static void agrupa_apenas_funcionais(ListaDirEnt obj)
 }
 
 static char* repositorio(void)
-   { return getenv("LINKS"); }
+   { return getenv("LINQUES"); }
 
 static bool a_maior_b_alfabetica(struct dirent a, struct dirent b)
    { return strcmp(a.d_name, b.d_name) < 0; }
