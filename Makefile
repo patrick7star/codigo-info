@@ -179,9 +179,9 @@ cmd-frequencia-debug:
 
 pacotes-externos-debug:
 	@cd src/pacotes-externos && \
-		$(CARGO) build --target-dir ../bin/programs/target-pe/
+		$(CARGO) build --target-dir=../../build/pacotes-externos/target-pe/
 	@echo "Projeto Rust compilado com sucesso."
-	@ln -f -T bin/programs/target-pe/debug/cargo-listagem \
+	@ln -f -T build/pacotes-externos/target-pe/debug/cargo-listagem \
 			bin/programs/pacotes-externos-debug
 	@echo "Hard linque ligando binário criado."
 
