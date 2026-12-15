@@ -3,7 +3,7 @@
  serão facilmente excluíveis.
 """
 from pathlib import (Path)
-import os, threading
+import os, threading, platform
 from time import (time)
 from random import (choice, randint)
 from shutil import (move as move_file)
@@ -39,28 +39,45 @@ def monitor(valores: list[int]):
 monitor.INICIO = time()
 
 def selecao_de_diretorio() -> list[Path]:
-   RAIZ = Path(os.getenv("CCODES"))
-   POSSIBILIDADES_WIN = os.walk(RAIZ.parent)
-   RAIZ = Path(os.getenv("HOME"))
-   POSSIBILIDADES_WSL = os.walk(RAIZ)
    apuracao = [0, 0]
    Output = set([])
+   PLATAFORMA = platform.platform()
 
-   for tupla in POSSIBILIDADES_WIN:
-      if tupla[0] is not []:
-         Output.add(Path(tupla[0]))
-         apuracao[0] += 1
-      else:
-         apuracao[1] += 1
-      monitor(apuracao)
-   for tupla in POSSIBILIDADES_WSL:
-      if tupla[0] is not []:
-         Output.add(Path(tupla[0]))
-         apuracao[0] += 1
-      else:
-         apuracao[1] += 1
-      monitor(apuracao)
-   return Output
+   if ("microsft" in PLATAFORMA) and ("wsl" in PLATAFORMA):
+      RAIZ = Path(os.getenv("CCODES"))
+      POSSIBILIDADES_WIN = os.walk(RAIZ.parent)
+      RAIZ = Path(os.getenv("HOME"))
+      POSSIBILIDADES_WSL = os.walk(RAIZ)
+
+      for tupla in POSSIBILIDADES_WIN:
+         if tupla[0] is not []:
+            Output.add(Path(tupla[0]))
+            apuracao[0] += 1
+         else:
+            apuracao[1] += 1
+         monitor(apuracao)
+      for tupla in POSSIBILIDADES_WSL:
+         if tupla[0] is not []:
+            Output.add(Path(tupla[0]))
+            apuracao[0] += 1
+         else:
+            apuracao[1] += 1
+         monitor(apuracao)
+      return Output
+   elif ("glibc" in PLATAFORMA) and ("Linux" in PLATAFORMA):
+      RAIZ = Path(os.getenv("HOME"))
+      POSSIBILIDADES = os.walk(RAIZ)
+
+      for tupla in POSSIBILIDADES:
+         if tupla[0] is not []:
+            Output.add(Path(tupla[0]))
+            apuracao[0] += 1
+         else:
+            apuracao[1] += 1
+         monitor(apuracao)
+      return Output
+   else:
+      raise OSError("Sistema não identificado!")
 
 class SelecaoDeVariadoDiretorios:
    def __init__(self, LIMITE:int = 37) -> None:
@@ -143,8 +160,11 @@ class SelecaoDeVariadoDiretorios:
 
 class GeradorDePalavrasAleatoria:
    def __init__(self):
-      PATHNAME = Path(os.getenv("CCODES"))
-      PATHNAME = PATHNAME.parent.joinpath("english3.txt")
+      if (not Path("/usr/share/dict/words").exists()):
+         PATHNAME = Path(os.getenv("CCODES"))
+         PATHNAME = PATHNAME.parent.joinpath("english3.txt")
+      else:
+         PATHNAME = Path("/usr/share/dict/words")
       TAMANHO = os.stat(PATHNAME).st_size
       MARGEM = 100
 
@@ -195,7 +215,11 @@ def algoritmo_de_lincamento_de_binario_movel() -> None:
    selecao = SelecaoDeVariadoDiretorios(45)
 
    def desloca(destino: Path) -> None:
-      "Realiza o deslocamento, registro do novo diretório, também acessa tal diretório, além de gravar na variável 'amostra' o novo caminho do arquivo movido."
+      """
+      Realiza o deslocamento, registro do novo diretório, também acessa tal 
+      diretório, além de gravar na variável 'amostra' o novo caminho do 
+      arquivo movido.
+      """
       nonlocal amostra, manifesto
 
       novo = move_file(amostra, destino)
