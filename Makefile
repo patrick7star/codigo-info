@@ -329,7 +329,7 @@ release: pacotes-externos-release cmd-frequencia-release caminho-base \
 	@$(CC) -I$(LOCAL_UTILS_HEADERS) -O3 -Oz -Wall -pedantic -Wextra \
 		-c -o build/linque.o src/linque.c
 	@echo "Compilado objeto do 'linque'."
-	$(CC) -I$(LOCAL_UTILS_HEADERS) -D__release__ \
+	@$(CC) -I$(LOCAL_UTILS_HEADERS) -D__release__ \
 			$(shell python-config --includes --cflags --ldflags --embed) \
 		-o./bin/$(NOME)-release \
 			build/main.o build/variaveis_de_ambiente.o \
