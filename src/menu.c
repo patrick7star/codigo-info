@@ -227,7 +227,9 @@ extern void menu_interface_do_programa_i(char* args[], int total)
          tempo_em_execucao(NULL);
          break;
       case 'p':
+         #ifdef NDEBUG
          printf("Argumento dado: '%s'\n", optarg);
+         #endif
          repositorios_download((char*)optarg);
          break;
       default:
