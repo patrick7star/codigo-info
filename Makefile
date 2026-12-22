@@ -186,8 +186,8 @@ pacotes-externos-debug:
 	@echo "Hard linque ligando binário criado."
 
 pacotes-externos-release: cria-raiz-programas
-	@cd src/pacotes-externos && \
-		cargo build -q --release --target-dir ../build/pacotes-externos/
+	@cargo build -q --manifest-path src/pacotes-externos/Cargo.toml \
+			 --release --target-dir build/pacotes-externos/
 	@echo "Projeto Rust compilado com sucesso."
 	@ln -f -T build/pacotes-externos/release/cargo-listagem \
 			bin/programs/pacotes-externos
@@ -234,7 +234,8 @@ tempo-execucao-release:
 
 caminho-base:
 	@rustc --out-dir=lib/ --crate-type=staticlib --crate-name=caminhobase \
-			 pacotes-externos/src/linque.rs -C strip=debuginfo -C opt-level=3
+			 src/pacotes-externos/src/linque.rs \
+			 -C strip=debuginfo -C opt-level=3
 	@echo "Biblioteca estática 'libcaminhobase' gerada em 'lib'."
 
 caminho-base-debug:
@@ -304,32 +305,38 @@ debug: caminho-base-debug dylib-repo-downloads
 		-L./lib -lrepodown -Wl,-rpath,$(LD_LIBRARY)
 	@echo "Lincando ambos objetos, também verifica algum 'bad coding'."
 
+obj-funcionalidades:
+	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -O3 -Oz -Wall -pedantic -Wextra \
+		$(shell python-config --includes --cflags --embed) \
+		-c -o build/funcionalidades.o src/funcionalidades.c
+	@echo "Objeto de 'funcionalidades' gerado."
+
 release: pacotes-externos-release cmd-frequencia-release caminho-base \
-			obj-linque obj-menu
-	@gcc -I$(LOCAL_UTILS_HEADERS) -O3 -Wall -pedantic -Wextra \
+			obj-linque obj-menu obj-funcionalidades
+	@$(CC) -I$(LOCAL_UTILS_HEADERS) -O3 -Wall -pedantic -Wextra \
 		-c -o build/variaveis_de_ambiente.o src/variaveis_de_ambiente.c
 	@echo "Compilado objeto 'variaveis_de_ambiente'."
-	@gcc -I$(LOCAL_UTILS_HEADERS) -O3 -Wall -Wextra -pedantic -D__release__ \
+	@$(CC) -I$(LOCAL_UTILS_HEADERS) -O3 -Wall -Wextra -pedantic -D__release__ \
 		-Wno-unused-function -Wno-main \
 		-c -o ./build/main.o ./src/main.c
 	@echo "Compilado objeto do 'main'."
-	@$(CLANG) -I$(LOCAL_UTILS_HEADERS) -O3 -Oz -Wall -pedantic -Wextra \
-		-c -o build/funcionalidades.o src/funcionalidades.c
-	@gcc -I./lib/include -O3 -Oz -Wall -pedantic -Wextra \
+	@$(CC) -I./lib/include -O3 -Oz -Wall -pedantic -Wextra \
 		-c -o build/classificacao.o src/classificacao.c
 	@echo "Compilado objeto do 'classificacao'."
-	@gcc -I$(LOCAL_UTILS_HEADERS) -O3 -Oz -Wall -pedantic -Wextra \
+	@$(CC) -I$(LOCAL_UTILS_HEADERS) -O3 -Oz -Wall -pedantic -Wextra \
 		-c -o build/filtro.o src/filtro.c
 	@echo "Compilado objeto do 'filtro'."
 	@$(CC) -I$(LOCAL_UTILS_HEADERS) -O3 -Oz -Wall -pedantic -Wextra \
 		-c -o build/linque.o src/linque.c
 	@echo "Compilado objeto do 'linque'."
-	@gcc -I$(LOCAL_UTILS_HEADERS) -D__release__ \
+	$(CC) -I$(LOCAL_UTILS_HEADERS) -D__release__ \
+			$(shell python-config --includes --cflags --ldflags --embed) \
 		-o./bin/$(NOME)-release \
 			build/main.o build/variaveis_de_ambiente.o \
 			build/menu.o build/classificacao.o build/filtro.o \
 			build/linque.o build/funcionalidades.o \
 		-L$(LOCAL_UTILS_BINS) -lcolecoes -lvisualiza -lcomputa -lbasico \
-									 -lcaminhobase -lm
+									 -lcaminhobase -lm -lrepodown \
+		-Wl,-rpath,$(LD_LIBRARY)
 	@echo "Lincando ambos objetos, então, compilando binário."
 	@echo "Todo o programa foi compilado com sucesso."
